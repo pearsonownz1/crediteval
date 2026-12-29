@@ -6,7 +6,6 @@ const FALLBACK_AGORA_APP_ID = "f4ba30af745d4160979e5613b73fbe38";
 
 export const publicEnv = {
   agoraAppId: import.meta.env.VITE_AGORA_APP_ID || FALLBACK_AGORA_APP_ID,
-  agoraToken: import.meta.env.VITE_AGORA_TOKEN || "",
   stripePublishableKey:
     import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ||
     FALLBACK_STRIPE_PUBLISHABLE_KEY,

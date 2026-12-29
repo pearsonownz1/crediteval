@@ -19,38 +19,34 @@ export const trackCheckoutStarted = async (
       ]);
 
       // Track checkout_started event
-      const klaviyoApiKey = import.meta.env.VITE_KLAVIYO_PRIVATE_API_KEY;
+      const estimatedPrice = calculatePrice(orderData.services);
+      const resumeLink = `${window.location.origin}/checkout?resume_token=${orderId}`;
 
-      if (klaviyoApiKey) {
-        const estimatedPrice = calculatePrice(orderData.services);
-        const resumeLink = `${window.location.origin}/checkout?resume_token=${orderId}`;
+      const eventPayload = {
+        email: orderData.customerInfo.email,
+        metric: "checkout_started",
+        quote_id: orderId,
+        value: estimatedPrice,
+        resume_link: resumeLink,
+        service_type: orderData.services.type,
+        evaluation_type: orderData.services.evaluationType,
+        urgency: orderData.services.urgency,
+      };
 
-        const eventPayload = {
-          email: orderData.customerInfo.email,
-          metric: "checkout_started",
-          quote_id: orderId,
-          value: estimatedPrice,
-          resume_link: resumeLink,
-          service_type: orderData.services.type,
-          evaluation_type: orderData.services.evaluationType,
-          urgency: orderData.services.urgency,
-        };
+      const functionUrl = `${
+        import.meta.env.VITE_SUPABASE_URL
+      }/functions/v1/send-klaviyo-event`;
 
-        const functionUrl = `${
-          import.meta.env.VITE_SUPABASE_URL
-        }/functions/v1/send-klaviyo-event`;
+      await fetch(functionUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+        },
+        body: JSON.stringify(eventPayload),
+      });
 
-        await fetch(functionUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-          },
-          body: JSON.stringify(eventPayload),
-        });
-
-        console.log("Klaviyo checkout_started event sent successfully");
-      }
+      console.log("Klaviyo checkout_started event sent successfully");
     }
   } catch (error) {
     console.error("Error during Klaviyo tracking:", error);

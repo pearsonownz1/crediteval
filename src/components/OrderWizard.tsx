@@ -1640,97 +1640,86 @@ const OrderWizard = ({
               ]);
 
               // 2. Track the 'checkout_started' event using Server-Side API
-              // IMPORTANT SECURITY WARNING: Exposing private API keys on the frontend is insecure.
-              // It's strongly recommended to move this fetch call to a secure backend function
-              // (e.g., a Supabase Edge Function) where the API key can be stored safely.
-              const klaviyoApiKey = import.meta.env
-                .VITE_KLAVIYO_PRIVATE_API_KEY; // Use environment variable
+              // The Supabase Edge Function holds the Klaviyo API key; never expose it here.
+              const estimatedPrice = calculatePrice(orderData);
+              // Ensure newOrderId is treated as a string for consistency
+              const quoteIdString = String(newOrderId);
+              const resumeLink = `${window.location.origin}/checkout?resume_token=${quoteIdString}`;
 
-              if (klaviyoApiKey) {
-                const estimatedPrice = calculatePrice(orderData);
-                // Ensure newOrderId is treated as a string for consistency
-                const quoteIdString = String(newOrderId);
-                const resumeLink = `${window.location.origin}/checkout?resume_token=${quoteIdString}`;
+              // Construct a FLAT payload to send to the Supabase function,
+              // matching the structure expected by the example function provided.
+              const eventPayload = {
+                email: orderData.customerInfo.email, // Required identifier
+                metric: "checkout_started", // The event name
+                // Properties to be nested under 'properties' by the function
+                quote_id: quoteIdString,
+                value: estimatedPrice,
+                resume_link: resumeLink,
+                service_type: orderData.services.type,
+                evaluation_type: orderData.services.evaluationType,
+                urgency: orderData.services.urgency,
+                // Add any other properties needed by the function here
+              };
 
-                // Construct a FLAT payload to send to the Supabase function,
-                // matching the structure expected by the example function provided.
-                const eventPayload = {
-                  email: orderData.customerInfo.email, // Required identifier
-                  metric: "checkout_started", // The event name
-                  // Properties to be nested under 'properties' by the function
-                  quote_id: quoteIdString,
-                  value: estimatedPrice,
-                  resume_link: resumeLink,
-                  service_type: orderData.services.type,
-                  evaluation_type: orderData.services.evaluationType,
-                  urgency: orderData.services.urgency,
-                  // Add any other properties needed by the function here
-                };
+              // Call the Supabase Edge Function instead of Klaviyo API directly
+              const functionUrl = `${
+                import.meta.env.VITE_SUPABASE_URL
+              }/functions/v1/send-klaviyo-event`;
+              console.log(
+                `Calling Supabase function for Klaviyo event: ${functionUrl}`
+              );
 
-                // Call the Supabase Edge Function instead of Klaviyo API directly
-                const functionUrl = `${
-                  import.meta.env.VITE_SUPABASE_URL
-                }/functions/v1/send-klaviyo-event`;
-                console.log(
-                  `Calling Supabase function for Klaviyo event: ${functionUrl}`
-                );
-
-                fetch(functionUrl, {
-                  method: "POST",
-                  headers: {
-                    // No Authorization header needed here (API key is handled by the function)
-                    "Content-Type": "application/json",
-                    apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, // Supabase function might still need anon key depending on config
-                  },
-                  body: JSON.stringify(eventPayload), // Send the constructed payload
-                })
-                  .then(async (res) => {
-                    // Make async to parse JSON body on error
-                    if (!res.ok) {
-                      // Attempt to parse error details from the Supabase function response
-                      const errorData = await res.json().catch(() => ({
-                        error:
-                          "Failed to parse error response from Supabase function.",
-                      }));
-                      console.error(
-                        "Supabase function error sending Klaviyo event:",
-                        res.status,
-                        errorData
-                      );
-                      // Optionally, log this error, but don't block the user flow.
-                      // Throwing an error here might be too disruptive if the event failing isn't critical.
-                      // throw new Error(`Supabase function request failed with status ${res.status}`);
-                    } else if (res.status === 204) {
-                      console.log(
-                        "Supabase function successfully processed Klaviyo event (Status 204 No Content)."
-                      );
-                      // No body expected on 204 success
-                    } else {
-                      // Handle unexpected success statuses if necessary
-                      const responseData = await res.json().catch(() => null);
-                      console.log(
-                        "Supabase function response (checkout_started):",
-                        responseData
-                      );
-                    }
-                    // Don't return res.json() here as 204 has no body
-                  })
-                  // .then(data => console.log('Supabase function response (checkout_started):', data)) // Removed as 204 has no body
-                  .catch((err) =>
+              fetch(functionUrl, {
+                method: "POST",
+                headers: {
+                  // No Authorization header needed here (API key is handled by the function)
+                  "Content-Type": "application/json",
+                  apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, // Supabase function might still need anon key depending on config
+                },
+                body: JSON.stringify(eventPayload), // Send the constructed payload
+              })
+                .then(async (res) => {
+                  // Make async to parse JSON body on error
+                  if (!res.ok) {
+                    // Attempt to parse error details from the Supabase function response
+                    const errorData = await res.json().catch(() => ({
+                      error:
+                        "Failed to parse error response from Supabase function.",
+                    }));
                     console.error(
-                      "Error calling Supabase function for Klaviyo event:",
-                      err
-                    )
-                  );
+                      "Supabase function error sending Klaviyo event:",
+                      res.status,
+                      errorData
+                    );
+                    // Optionally, log this error, but don't block the user flow.
+                    // Throwing an error here might be too disruptive if the event failing isn't critical.
+                    // throw new Error(`Supabase function request failed with status ${res.status}`);
+                  } else if (res.status === 204) {
+                    console.log(
+                      "Supabase function successfully processed Klaviyo event (Status 204 No Content)."
+                    );
+                    // No body expected on 204 success
+                  } else {
+                    // Handle unexpected success statuses if necessary
+                    const responseData = await res.json().catch(() => null);
+                    console.log(
+                      "Supabase function response (checkout_started):",
+                      responseData
+                    );
+                  }
+                  // Don't return res.json() here as 204 has no body
+                })
+                // .then(data => console.log('Supabase function response (checkout_started):', data)) // Removed as 204 has no body
+                .catch((err) =>
+                  console.error(
+                    "Error calling Supabase function for Klaviyo event:",
+                    err
+                  )
+                );
 
-                console.log(
-                  "Klaviyo identify call pushed (Web SDK) and checkout_started event sent via Supabase function."
-                );
-              } else {
-                console.warn(
-                  "VITE_KLAVIYO_PRIVATE_API_KEY not found in environment variables. Klaviyo server-side event tracking skipped."
-                );
-              }
+              console.log(
+                "Klaviyo identify call pushed (Web SDK) and checkout_started event sent via Supabase function."
+              );
             } else {
               console.warn(
                 "Klaviyo SDK (_learnq) not found on window. Identify call skipped."
