@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { Link, useNavigate } from 'react-router-dom'; // Import Link and useNavigate
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card';
 
 const Login: React.FC = () => {
-  const navigate = useNavigate(); // Initialize navigate
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from =
+    (location.state as { from?: { pathname?: string } } | null)?.from
+      ?.pathname || "/admin";
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,7 +34,7 @@ const Login: React.FC = () => {
         throw error;
       }
       setMessage('Login successful! Redirecting...');
-      navigate('/admin'); // Redirect to admin dashboard
+      navigate(from);
 
     } catch (error: any) {
       console.error('Error logging in:', error);

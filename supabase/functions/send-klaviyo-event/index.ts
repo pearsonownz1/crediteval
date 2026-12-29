@@ -55,10 +55,10 @@ serve(async (req) => {
 
     console.log("Constructed Klaviyo Payload:", JSON.stringify(klaviyoPayload, null, 2)); // Log the payload being sent
 
-    const klaviyoApiKey = Deno.env.get("KLAVIYO_PRIVATE_API_KEY") || "pk_1e92b4896bab92fc685c577f6fe6ebdb5c"; // Use Env Var or fallback to provided key
+    const klaviyoApiKey = Deno.env.get("KLAVIYO_PRIVATE_API_KEY");
 
-    if (!klaviyoApiKey || klaviyoApiKey === "YOUR_KLAVIYO_PRIVATE_API_KEY") {
-        console.error("Security Error: Klaviyo API Key is missing or still set to placeholder.");
+    if (!klaviyoApiKey) {
+        console.error("Security Error: KLAVIYO_PRIVATE_API_KEY is not set.");
         // Return a generic error to the client, but log the specific issue server-side.
         return new Response(
             JSON.stringify({ error: 'Internal server configuration error.' }),

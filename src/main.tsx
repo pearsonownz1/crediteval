@@ -19,11 +19,15 @@ if (import.meta.env.DEV) {
   });
 }
 
-const tracker = new Tracker({
-  projectKey: "mm7loMLeLPc0as2lWG72",
-});
-tracker.use(trackerAssist()); // Use the Assist plugin
-tracker.start();
+try {
+  const tracker = new Tracker({
+    projectKey: "mm7loMLeLPc0as2lWG72",
+  });
+  tracker.use(trackerAssist());
+  tracker.start();
+} catch (error) {
+  console.warn("OpenReplay failed to start", error);
+}
 
 const basename = import.meta.env.BASE_URL;
 const stripePromise = loadStripe(publicEnv.stripePublishableKey);

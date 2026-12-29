@@ -8,6 +8,7 @@ import {
   Users as UsersIcon,
   PlusCircle,
   LogOut,
+  Activity,
 } from "lucide-react";
 
 type ActiveView = "orders" | "quotes" | "clients" | "settings" | "create-quote";
@@ -56,6 +57,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onLogout }) => {
               : "text-gray-300"
           }`}>
           <UsersIcon className="mr-3 h-5 w-5" /> Clients
+        </Link>
+        <Link
+          to="/agents"
+          className={`flex items-center px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700 ${
+            isActive("/agents")
+              ? "bg-gray-900 text-white"
+              : "text-gray-300"
+          }`}>
+          <Activity className="mr-3 h-5 w-5" /> SEO Agents
         </Link>
         <Link
           to="/admin/settings"

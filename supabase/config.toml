@@ -347,3 +347,23 @@ entrypoint = "./functions/send-quote-email/index.ts"
 verify_jwt = false # Webhooks are typically public but verified by signature
 # import_map = "./functions/stripe-webhook/deno.json" # Optional: Add if needed
 entrypoint = "./functions/stripe-webhook/index.ts"
+
+[functions.google-oauth]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/google-oauth/index.ts"
+
+[functions.gsc-sync]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/gsc-sync/index.ts"
+
+[functions.ads-sync]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/ads-sync/index.ts"
+
+[functions.seo-optimize-run]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/seo-optimize-run/index.ts"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface ProtectedRouteProps {
@@ -8,6 +8,7 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = () => {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     // Optional: Show a loading spinner or skeleton screen while checking auth state
@@ -18,7 +19,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = () => {
     // User not logged in, redirect to login page
     // You can pass the current location to redirect back after login
     // state={{ from: location }}
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   // User is logged in, render the child route element

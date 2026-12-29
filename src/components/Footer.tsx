@@ -78,6 +78,11 @@ const Footer = () => {
                   Expert Opinion Letters
                 </Link>
               </li>
+              <li>
+                <Link to="/markets" className="hover:text-white">
+                  City markets
+                </Link>
+              </li>
             </ul>
           </div>
 

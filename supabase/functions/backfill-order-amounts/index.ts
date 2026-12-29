@@ -22,8 +22,8 @@ const supabaseAdmin = (supabaseUrl && supabaseServiceRoleKey)
   ? createClient(supabaseUrl, supabaseServiceRoleKey)
   : null;
 
-// Simple secret check for manual invocation (replace 'YOUR_SECRET_KEY' or use a more robust method)
-const RUN_SECRET = Deno.env.get("BACKFILL_SECRET") || "default-secret-change-me";
+// Secret required for manual invocation. If BACKFILL_SECRET is unset, every run is denied.
+const RUN_SECRET = Deno.env.get("BACKFILL_SECRET");
 
 serve(async (req) => {
   const origin = req.headers.get("Origin");
@@ -47,7 +47,7 @@ serve(async (req) => {
   // --- Security Check for Manual Run ---
   // Check for a specific header or query parameter to prevent accidental runs
   const runParam = new URL(req.url).searchParams.get("run_secret");
-  if (runParam !== RUN_SECRET) {
+  if (!RUN_SECRET || runParam !== RUN_SECRET) {
       console.warn("Attempted run without correct secret.");
       return new Response(JSON.stringify({ error: "Unauthorized." }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },

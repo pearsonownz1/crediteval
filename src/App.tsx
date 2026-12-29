@@ -1,16 +1,16 @@
-import { Suspense, useEffect } from "react"; // Import useEffect
+import { lazy, Suspense, useEffect } from "react"; // Import useEffect
 import { Routes, Route, Navigate } from "react-router-dom";
 import { usePostHog } from "posthog-js/react"; // Import usePostHog
 import Layout from "./components/Layout"; // Import the Layout component
 import Home from "./components/home";
 import OrderPage from "./components/OrderPage";
 import TranslationServices from "./components/TranslationServices";
-import CertifiedTranslationsNewYork from "./components/CertifiedTranslationsNewYork";
 import EvaluationServices from "./components/EvaluationServices";
-import CredentialEvaluationNewYork from "./components/CredentialEvaluationNewYork";
 import ExpertOpinionLetters from "./components/ExpertOpinionLetters";
-import ExpertOpinionLettersNewYork from "./components/ExpertOpinionLettersNewYork";
 import PageHead from "./components/PageHead";
+import AgentsPage from "./pages/AgentsPage";
+const CityServicePage = lazy(() => import("./components/markets/CityServicePage"));
+const MarketsIndex = lazy(() => import("./pages/MarketsIndex"));
 import AboutUs from "./components/AboutUs";
 import ContactUs from "./components/ContactUs";
 import Login from "./components/Auth/Login"; // Import Login
@@ -40,9 +40,9 @@ import OrderReviewPage from "./components/OrderReviewPage";
 import { OrderProvider } from "./contexts/OrderContext"; // Import the OrderProvider
 import { QuoteDetailsPage } from "./pages/QuoteDetailsPage"; // Import QuoteDetailsPage
 import FunnelDashboard from "./pages/FunnelDashboard";
-import PdfWorkspacePage from "./pages/PdfWorkspacePage";
 import VoiceAssistantPage from "./pages/VoiceAssistantPage";
 import PracticeOSAppPage from "./pages/PracticeOSAppPage";
+const PdfWorkspacePage = lazy(() => import("./pages/PdfWorkspacePage"));
 import { Toaster } from "@/components/ui/toaster"; // Import Toaster
 
 function App() {
@@ -79,17 +79,22 @@ function App() {
             }
           />
           <Route
-            path="/certified-translations/new-york-ny"
+            path="/certified-translations/:citySlug"
             element={
               <Layout>
-                <PageHead
-                  title="Certified Translation for New York Court and USCIS Filings | CreditEval"
-                  canonical="https://www.crediteval.com/certified-translations/new-york-ny"
-                />
-                <CertifiedTranslationsNewYork />
+                <CityServicePage service="translation" />
               </Layout>
             }
           />
+          <Route
+            path="/markets"
+            element={
+              <Layout>
+                <MarketsIndex />
+              </Layout>
+            }
+          />
+          <Route path="/agents" element={<AgentsPage />} />
           <Route
             path="/pdf"
             element={
@@ -124,14 +129,10 @@ function App() {
             }
           />
           <Route
-            path="/credential-evaluation-services/new-york-ny"
+            path="/credential-evaluation-services/:citySlug"
             element={
               <Layout>
-                <PageHead
-                  title="Credential Evaluation for New York Employers and School Applications | CreditEval"
-                  canonical="https://www.crediteval.com/credential-evaluation-services/new-york-ny"
-                />
-                <CredentialEvaluationNewYork />
+                <CityServicePage service="evaluation" />
               </Layout>
             }
           />
@@ -148,14 +149,10 @@ function App() {
             }
           />
           <Route
-            path="/expert-opinion-letters/new-york-ny"
+            path="/expert-opinion-letters/:citySlug"
             element={
               <Layout>
-                <PageHead
-                  title="Expert Opinion Letter in New York | CreditEval"
-                  canonical="https://www.crediteval.com/expert-opinion-letters/new-york-ny"
-                />
-                <ExpertOpinionLettersNewYork />
+                <CityServicePage service="expertOpinion" />
               </Layout>
             }
           />
