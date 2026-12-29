@@ -1,5 +1,5 @@
 import { ChangeEvent, DragEvent, MouseEvent as ReactMouseEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import EmbedPDF from "@embedpdf/snippet";
 import {
   AlertCircle,
@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Copy,
   Download,
-  ExternalLink,
   FileSignature,
   FileText,
   Link2,
@@ -41,7 +40,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { DEFAULT_AGORA_CHANNEL, useAgoraCall } from "@/hooks/useAgoraCall";
 import {
-  buildCallSessionPath,
   buildPdfSessionPath,
   buildSessionSearchParams,
   createSessionId,
@@ -973,7 +971,6 @@ export default function PdfWorkspacePage() {
     toast({ title: "New session created", description: `Room ${nextSessionId} is ready for a fresh PDF.` });
   };
 
-  const callPath = buildCallSessionPath(resolvedSession.sessionId, resolvedSession.sessionName, token.trim());
   const invitePath = buildPdfSessionPath(resolvedSession.sessionId, resolvedSession.sessionName, token.trim());
 
   return (
@@ -1525,10 +1522,6 @@ export default function PdfWorkspacePage() {
                       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                         <p className="font-medium text-slate-950">Shared invite</p>
                         <p className="mt-2 break-all text-xs text-slate-500">{window.location.origin}{invitePath}</p>
-                        <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          <Link to={callPath} className="font-medium text-sky-700 hover:text-sky-800">Open standalone call page</Link>
-                        </div>
                       </div>
 
                       <div className="grid gap-3 text-sm text-slate-700">

@@ -1,5 +1,5 @@
 import { Suspense, useEffect } from "react"; // Import useEffect
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { usePostHog } from "posthog-js/react"; // Import usePostHog
 import Layout from "./components/Layout"; // Import the Layout component
 import Home from "./components/home";
@@ -41,7 +41,6 @@ import { OrderProvider } from "./contexts/OrderContext"; // Import the OrderProv
 import { QuoteDetailsPage } from "./pages/QuoteDetailsPage"; // Import QuoteDetailsPage
 import FunnelDashboard from "./pages/FunnelDashboard";
 import PdfWorkspacePage from "./pages/PdfWorkspacePage";
-import CallPage from "./pages/CallPage";
 import VoiceAssistantPage from "./pages/VoiceAssistantPage";
 import PracticeOSAppPage from "./pages/PracticeOSAppPage";
 import { Toaster } from "@/components/ui/toaster"; // Import Toaster
@@ -99,14 +98,7 @@ function App() {
               </Layout>
             }
           />
-          <Route
-            path="/call"
-            element={
-              <Layout>
-                <CallPage />
-              </Layout>
-            }
-          />
+          <Route path="/call" element={<Navigate to="/contact" replace />} />
           <Route
             path="/voice"
             element={
