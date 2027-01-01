@@ -3,6 +3,26 @@ import { Button } from "../../ui/button";
 import { Progress } from "../../ui/progress";
 import { Upload, FileText } from "lucide-react";
 import { DocumentState } from "../../../types/order/index";
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = ["pdf", "jpg", "jpeg", "png", "docx"];
+const ALLOWED_MIME = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+
+export const validateUploadFile = (file: File): string | null => {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "";
+  if (!ALLOWED_EXTENSIONS.includes(ext) || (file.type && !ALLOWED_MIME.includes(file.type))) {
+    return `${file.name}: unsupported file type. Please upload PDF, JPG, PNG, or DOCX.`;
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return `${file.name}: file is larger than 10 MB.`;
+  }
+  return null;
+};
 import { supabase } from "../../../lib/supabaseClient";
 import { publicEnv } from "../../../lib/publicEnv";
 
@@ -20,6 +40,18 @@ export const DocumentUploadStep: React.FC<DocumentUploadStepProps> = ({
   orderId,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [rejectedFiles, setRejectedFiles] = React.useState<string[]>([]);
+  const screenFiles = (files: FileList) => {
+    const accepted: File[] = [];
+    const rejected: string[] = [];
+    Array.from(files).forEach((file) => {
+      const problem = validateUploadFile(file);
+      if (problem) rejected.push(problem);
+      else accepted.push(file);
+    });
+    setRejectedFiles(rejected);
+    return accepted;
+  };
 
   const updateDocumentStatusById = (
     id: string,
@@ -124,7 +156,7 @@ export const DocumentUploadStep: React.FC<DocumentUploadStepProps> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     if (e.dataTransfer.files) {
-      const filesToAdd: DocumentState[] = Array.from(e.dataTransfer.files).map(
+      const filesToAdd: DocumentState[] = screenFiles(e.dataTransfer.files).map(
         (file) => ({
           id: crypto.randomUUID(),
           name: file.name,
@@ -146,7 +178,7 @@ export const DocumentUploadStep: React.FC<DocumentUploadStepProps> = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      const filesToAdd: DocumentState[] = Array.from(e.target.files).map(
+      const filesToAdd: DocumentState[] = screenFiles(e.target.files).map(
         (file) => ({
           id: crypto.randomUUID(),
           name: file.name,
@@ -205,6 +237,7 @@ export const DocumentUploadStep: React.FC<DocumentUploadStepProps> = ({
             className="hidden"
             onChange={handleFileChange}
             ref={fileInputRef}
+            accept=".pdf,.jpg,.jpeg,.png,.docx,application/pdf,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           />
         </div>
         <p className="text-xs text-muted-foreground mt-4">
@@ -212,6 +245,13 @@ export const DocumentUploadStep: React.FC<DocumentUploadStepProps> = ({
         </p>
       </div>
 
+      {rejectedFiles.length > 0 && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {rejectedFiles.map((msg) => (
+            <p key={msg}>{msg}</p>
+          ))}
+        </div>
+      )}
       {documents.length > 0 && (
         <div className="space-y-2">
           <h3 className="font-medium">Uploaded Documents</h3>

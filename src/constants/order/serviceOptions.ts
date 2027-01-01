@@ -37,7 +37,7 @@ export const URGENCY_OPTIONS = [
 export const DELIVERY_OPTIONS = [
   {
     value: "email",
-    label: "Email Copy (Accessible Online 24/7 Free Mailed Copy)",
+    label: "Email Copy (Free, delivered online)",
   },
   { value: "express", label: "Express Mail with Tracking ($99.00 fee)" },
   {
@@ -45,3 +45,10 @@ export const DELIVERY_OPTIONS = [
     label: "International Delivery Outside US ($150.00 fee)",
   },
 ] as const;
+
+// Standard turnaround advertised on the pricing page, by service.
+export const standardTurnaroundLabel = (serviceType?: string) => {
+  if (serviceType === "evaluation") return "Standard (2-3 business days)";
+  if (serviceType === "expert") return "Standard (3-5 business days)";
+  return "Standard (7-10 business days)";
+};

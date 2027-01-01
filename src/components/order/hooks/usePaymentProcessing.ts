@@ -48,15 +48,20 @@ export const usePaymentProcessing = () => {
         "pending_payment"
       );
 
-      // Create payment intent
-      const calculatedAmount = Math.round(
-        calculatePrice(orderData.services) * 100
-      );
-      const { clientSecret, error: backendError } = await callPaymentIntent(
-        orderId,
-        calculatedAmount,
-        orderData.services
-      );
+      // Create payment intent (amount is computed server-side from the order row)
+      const {
+        clientSecret,
+        amount: serverAmount,
+        error: backendError,
+      } = await callPaymentIntent(orderId, {
+        couponCode: orderData.services?.couponCode,
+        deliveryType: orderData.services?.deliveryType,
+        notarizationRequested: orderData.services?.notarizationRequested,
+      });
+      const calculatedAmount =
+        typeof serverAmount === "number" && serverAmount > 0
+          ? serverAmount
+          : Math.round(calculatePrice(orderData.services) * 100);
 
       if (backendError || !clientSecret) {
         throw new Error(

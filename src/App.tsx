@@ -66,7 +66,8 @@ function App() {
             path="/"
             element={
               <Layout>
-                <Home />
+<PageHead title="CreditEval | Certified Translation & Evaluation Services" description="Fast, accurate, and trusted document translation and credential evaluation services for immigration, education, and employment. USCIS accepted." canonical="https://crediteval.com/" />
+                                <Home />
               </Layout>
             }
           />
@@ -74,7 +75,8 @@ function App() {
             path="/translation"
             element={
               <Layout>
-                <TranslationServices />
+<PageHead title="Certified Translation Services | CreditEval" description="Certified document translation for USCIS, universities, and employers. Submit for free, review a watermarked preview, and pay only when ready." canonical="https://crediteval.com/translation" />
+                                <TranslationServices />
               </Layout>
             }
           />
@@ -90,7 +92,8 @@ function App() {
             path="/markets"
             element={
               <Layout>
-                <MarketsIndex />
+<PageHead title="City Markets | CreditEval" description="CreditEval services by city." canonical="https://crediteval.com/markets" />
+                                <MarketsIndex />
               </Layout>
             }
           />
@@ -124,7 +127,8 @@ function App() {
             path="/evaluation"
             element={
               <Layout>
-                <EvaluationServices />
+<PageHead title="Credential Evaluation Services | CreditEval" description="Document-by-document and course-by-course credential evaluations showing the U.S. equivalency of foreign degrees." canonical="https://crediteval.com/evaluation" />
+                                <EvaluationServices />
               </Layout>
             }
           />
@@ -142,7 +146,7 @@ function App() {
               <Layout>
                 <PageHead
                   title="Expert Opinion Letter for NIW | CreditEval"
-                  canonical="https://www.crediteval.com/expert-opinion"
+                  canonical="https://crediteval.com/expert-opinion"
                 />
                 <ExpertOpinionLetters />
               </Layout>
@@ -160,7 +164,8 @@ function App() {
             path="/about"
             element={
               <Layout>
-                <AboutUs />
+<PageHead title="About Us | CreditEval" description="Learn about CreditEval, providing credential evaluation and certified translation services." canonical="https://crediteval.com/about" />
+                                <AboutUs />
               </Layout>
             }
           />
@@ -168,7 +173,8 @@ function App() {
             path="/contact"
             element={
               <Layout>
-                <ContactUs />
+<PageHead title="Contact Us | CreditEval" description="Contact CreditEval about certified translation, credential evaluation, or expert opinion letters." canonical="https://crediteval.com/contact" />
+                                <ContactUs />
               </Layout>
             }
           />
@@ -176,7 +182,8 @@ function App() {
             path="/quote"
             element={
               <Layout>
-                <QuotePage />
+<PageHead title="Get a Quote | CreditEval" description="Request a quote for certified translation, credential evaluation, or an expert opinion letter." canonical="https://crediteval.com/quote" />
+                                <QuotePage />
               </Layout>
             }
           />{" "}
@@ -185,7 +192,8 @@ function App() {
             path="/pricing"
             element={
               <Layout>
-                <PricingPage />
+<PageHead title="Pricing | CreditEval" description="Pricing for certified translations ($24.99/page), credential evaluations ($85 document-by-document, $150 course-by-course), and expert opinion letters ($599)." canonical="https://crediteval.com/pricing" />
+                                <PricingPage />
               </Layout>
             }
           />{" "}
@@ -194,7 +202,8 @@ function App() {
             path="/privacy-policy"
             element={
               <Layout>
-                <PrivacyPolicy />
+<PageHead title="Privacy Policy | CreditEval" description="How CreditEval collects, uses, and protects your information." canonical="https://crediteval.com/privacy-policy" />
+                                <PrivacyPolicy />
               </Layout>
             }
           />{" "}
@@ -203,7 +212,8 @@ function App() {
             path="/terms-of-service"
             element={
               <Layout>
-                <TermsOfService />
+<PageHead title="Terms of Service | CreditEval" description="Terms of service for CreditEval translation, evaluation, and expert opinion letter services." canonical="https://crediteval.com/terms-of-service" />
+                                <TermsOfService />
               </Layout>
             }
           />{" "}
@@ -221,7 +231,8 @@ function App() {
             path="/faq"
             element={
               <Layout>
-                <FAQPage />
+<PageHead title="Frequently Asked Questions | CreditEval" description="Answers to common questions about CreditEval translations, evaluations, and expert opinion letters." canonical="https://crediteval.com/faq" />
+                                <FAQPage />
               </Layout>
             }
           />{" "}
@@ -231,7 +242,8 @@ function App() {
             path="/use-cases"
             element={
               <Layout>
-                <AllUseCases />
+<PageHead title="Use Cases | CreditEval" description="How CreditEval supports immigration, academic, and employment needs." canonical="https://crediteval.com/use-cases" />
+                                <AllUseCases />
               </Layout>
             }
           />
@@ -239,7 +251,8 @@ function App() {
             path="/use-cases/immigration"
             element={
               <Layout>
-                <ImmigrationUseCase />
+<PageHead title="Immigration Translation & Evaluation | CreditEval" description="Certified translations and credential evaluations for immigration applications." canonical="https://crediteval.com/use-cases/immigration" />
+                                <ImmigrationUseCase />
               </Layout>
             }
           />
@@ -247,7 +260,8 @@ function App() {
             path="/use-cases/academic"
             element={
               <Layout>
-                <AcademicUseCase />
+<PageHead title="Academic Credential Evaluation | CreditEval" description="Credential evaluations and translations for university admissions." canonical="https://crediteval.com/use-cases/academic" />
+                                <AcademicUseCase />
               </Layout>
             }
           />
@@ -255,7 +269,8 @@ function App() {
             path="/use-cases/employment"
             element={
               <Layout>
-                <EmploymentUseCase />
+<PageHead title="Employment Credential Evaluation | CreditEval" description="Credential evaluations and translations for employment and licensing." canonical="https://crediteval.com/use-cases/employment" />
+                                <EmploymentUseCase />
               </Layout>
             }
           />
@@ -265,7 +280,8 @@ function App() {
             path="/order-wizard"
             element={
               <Layout>
-                <OrderWizard />
+<PageHead title="Start Your Order | CreditEval" description="Start a certified translation, credential evaluation, or expert opinion letter order." canonical="https://crediteval.com/order-wizard" />
+                                <OrderWizard />
               </Layout>
             }
           />{" "}

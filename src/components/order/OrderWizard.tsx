@@ -44,6 +44,18 @@ import { OrderWizardProps, ServiceInfo } from "../../types/order/index";
 import { supabase } from "../../lib/supabaseClient";
 import { ordersTable } from "../../lib/ordersTable";
 
+const WIZARD_SESSION_KEY = "crediteval.orderWizard.v1";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export const clearWizardSession = () => {
+  try {
+    sessionStorage.removeItem(WIZARD_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+};
+
 const OrderWizard: React.FC<OrderWizardProps> = ({
   onComplete = () => {},
   initialStep = 0,
@@ -83,7 +95,27 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
   // Check for pre-filled data from URL parameters (for resume functionality)
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const orderIdParam = urlParams.get("orderId");
+    let orderIdParam = urlParams.get("orderId");
+    if (!orderIdParam) {
+      // Refresh recovery: resume the order this tab already started.
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(WIZARD_SESSION_KEY) || "null");
+        if (saved && saved.orderId) {
+          orderIdParam = String(saved.orderId);
+          if (saved.orderData) {
+            const docs = Array.isArray(saved.orderData.documents)
+              ? saved.orderData.documents.map((d: any) => ({ ...d, file: new File([], "") }))
+              : [];
+            setOrderData({ ...saved.orderData, documents: docs });
+          }
+          if (typeof saved.step === "number" && saved.step >= 0) {
+            setCurrentStep(saved.step);
+          }
+        }
+      } catch {
+        // Ignore unreadable saved state.
+      }
+    }
 
     const loadOrderData = async () => {
       if (orderIdParam) {
@@ -155,6 +187,19 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
               setCurrentStep(resumedStepTitles.length - 1);
             } else if (fetchedOrder.status === "in_progress") {
               setCurrentStep(1); // Example: start from service selection if in progress
+            } else {
+              try {
+                const saved = JSON.parse(sessionStorage.getItem(WIZARD_SESSION_KEY) || "null");
+                if (
+                  saved && String(saved.orderId) === String(orderIdParam) &&
+                  typeof saved.step === "number" && saved.step >= 0 &&
+                  saved.step < resumedStepTitles.length
+                ) {
+                  setCurrentStep(saved.step);
+                }
+              } catch {
+                // ignore
+              }
             }
           } else {
             setOrderId(null); // Explicitly clear orderId to force new order creation
@@ -242,6 +287,13 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
             prefilledServices.specialInstructions = specialInstructionsParam; // Add this line
           }
 
+          if (
+            prefilledServices.type === "evaluation" &&
+            !prefilledServices.evaluationType
+          ) {
+            // Default to the option shown first so the summary total is never $0.00.
+            prefilledServices.evaluationType = "course";
+          }
           resolvedServiceType = prefilledServices.type;
           updateOrderData("services", prefilledServices);
         }
@@ -274,14 +326,114 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
     };
   }, [stopTracking]);
 
+  // Persist progress for this tab so a refresh resumes the same order.
+  useEffect(() => {
+    if (!orderId) return;
+    try {
+      const docs = (orderData.documents || [])
+        .filter((d) => d.status === "success" && d.path)
+        .map((d) => ({
+          id: d.id,
+          name: d.name,
+          size: d.size,
+          type: d.type,
+          path: d.path,
+          status: "success",
+        }));
+      sessionStorage.setItem(
+        WIZARD_SESSION_KEY,
+        JSON.stringify({
+          orderId,
+          editToken: orderEditToken,
+          step: currentStep,
+          orderData: { ...orderData, documents: docs },
+        })
+      );
+    } catch {
+      // Storage may be unavailable (private mode); resume still works via ?orderId=.
+    }
+  }, [orderId, orderEditToken, currentStep, orderData]);
+
+  // Early lead capture: save the contact as soon as a valid email is entered,
+  // so an abandoned checkout is still recorded server-side.
+  const captureLeadEarly = async () => {
+    if (orderId || earlyCaptureRef.current) return;
+    earlyCaptureRef.current = (async () => {
+      await captureLeadEarlyInner();
+    })();
+    await earlyCaptureRef.current;
+    earlyCaptureRef.current = null;
+  };
+  const earlyCaptureRef = useRef<Promise<void> | null>(null);
+  const capturedOrderIdRef = useRef<string | null>(null);
+  const captureLeadEarlyInner = async () => {
+    if (orderId) return;
+    const info = orderDataRef.current.customerInfo;
+    if (!info.email || !EMAIL_RE.test(info.email.trim())) return;
+    if (!info.firstName?.trim() || !info.lastName?.trim()) return;
+    try {
+      const { orderId: newOrderId, editToken } = await createOrder({
+        ...info,
+        email: info.email.trim(),
+      });
+      if (newOrderId) {
+        capturedOrderIdRef.current = newOrderId;
+        setOrderId(newOrderId);
+        setOrderEditToken(editToken);
+      }
+    } catch (err) {
+      console.error("OrderWizard: early lead capture failed", err);
+    }
+  };
+
+  const validateStep = (step: number): string | null => {
+    const svc = orderData.services;
+    if (step === 1) {
+      if (!svc.type) return "Please select a service type.";
+      if (svc.type === "translation" && (!svc.languageFrom || !svc.languageTo)) {
+        return "Please select both the original language and the target language.";
+      }
+      if (svc.type === "evaluation" && !svc.evaluationType) {
+        return "Please select an evaluation type.";
+      }
+      if (svc.type === "expert" && !svc.visaType) {
+        return "Please select a visa type.";
+      }
+      const docs = orderData.documents || [];
+      if (docs.some((d) => d.status === "uploading" || d.status === "pending")) {
+        return "Please wait for your documents to finish uploading.";
+      }
+      if (!docs.some((d) => d.status === "success")) {
+        return "Please upload at least one document.";
+      }
+    }
+    if (step === 2 && svc.deliveryType && svc.deliveryType !== "email") {
+      const a = svc.shippingInfo;
+      if (!a || !a.country || !a.address?.trim() || !a.city?.trim() || !a.state?.trim() || !a.zip?.trim()) {
+        return "Please enter the full shipping address for mailed delivery.";
+      }
+    }
+    return null;
+  };
+
   const handleNext = async () => {
     setError(null);
 
     // Step 0: Save Customer Info or proceed if order already exists
     if (currentStep === 0) {
-      if (!orderId) {
+      if (earlyCaptureRef.current) {
+        await earlyCaptureRef.current;
+      }
+      if (!orderId && capturedOrderIdRef.current) {
+        // The email blur already created this order.
+        setCurrentStep(currentStep + 1);
+        markAsActive(orderData);
+      } else if (!orderId) {
         // Only create order if it doesn't already exist (i.e., not resumed)
-        const validationError = validateCustomerInfo(orderData.customerInfo);
+        let validationError = validateCustomerInfo(orderData.customerInfo);
+        if (!validationError && !EMAIL_RE.test(orderData.customerInfo.email.trim())) {
+          validationError = "Please enter a valid email address.";
+        }
         if (validationError) {
           setError(validationError);
           return;
@@ -326,6 +478,14 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
         setError("Missing order ID. Please restart your request.");
         return;
       }
+      for (const step of [1, 2]) {
+        const stepError = validateStep(step);
+        if (stepError) {
+          setError(stepError);
+          setCurrentStep(step);
+          return;
+        }
+      }
       const submittedServices = isTranslationFlow
         ? {
             ...orderData.services,
@@ -356,6 +516,7 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
           }
         }
         stopTracking();
+        clearWizardSession();
         onComplete({ ...orderData, orderId });
         navigate(`/order-success?orderId=${orderId}&mode=request-submitted`);
         return;
@@ -367,6 +528,11 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
     }
     // Other Steps: Just move forward
     else if (currentStep < totalSteps - 1) {
+      const stepError = validateStep(currentStep);
+      if (stepError) {
+        setError(stepError);
+        return;
+      }
       setCurrentStep(currentStep + 1);
 
       markAsActive(orderData);
@@ -393,6 +559,7 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
             }}
             error={error}
             documents={orderData.documents} // Pass documents here
+            onEmailBlur={captureLeadEarly}
           />
         );
       case 1:
@@ -425,7 +592,18 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
           />
         );
       case 3:
-        return <ReviewStep orderData={orderData} />;
+        return (
+          <ReviewStep
+            orderData={orderData}
+            onApplyCoupon={(code, label) => {
+              updateOrderData("services", {
+                ...orderData.services,
+                couponCode: code,
+                couponLabel: label,
+              });
+            }}
+          />
+        );
       default:
         return null;
     }
@@ -465,7 +643,7 @@ const OrderWizard: React.FC<OrderWizardProps> = ({
 
           <CardFooter>
             <div className="w-full space-y-3">
-              {error && currentStep === totalSteps - 1 && (
+              {error && currentStep !== 0 && (
                 <p className="text-sm text-red-500">{error}</p>
               )}
               <StepNavigation

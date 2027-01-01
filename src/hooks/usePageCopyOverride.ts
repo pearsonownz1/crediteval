@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import type { CityPageOverride } from "@/lib/cityPageCopy";
 
+let overridesTableMissing = false;
+
 const LOCAL_KEY = "crediteval.pageCopyOverrides";
 
 function readLocal(path: string): CityPageOverride | null {
@@ -39,13 +41,19 @@ export function usePageCopyOverride(path: string) {
   useEffect(() => {
     setOverride(readLocal(path));
     let cancelled = false;
+    // The overrides table is optional; skip the request when it is known missing
+    // so city pages don't log a 404 on every load.
+    if (overridesTableMissing) return;
     supabase
       .from("page_copy_overrides")
       .select("title, description, h1, hero, section_heading, paragraphs")
       .eq("path", path)
       .eq("status", "published")
       .maybeSingle()
-      .then(({ data, error }) => {
+      .then(({ data, error, status }) => {
+        if (status === 404 || error?.code === "PGRST205" || error?.code === "42P01") {
+          overridesTableMissing = true;
+        }
         if (cancelled || error || !data) return;
         setOverride({
           title: data.title ?? undefined,

@@ -21,7 +21,7 @@ const PricingPage: React.FC = () => {
                 <li>✅ Dedicated Support</li>
               </ul>
             </div>
-            <a href="/order-wizard" className="mt-auto inline-block bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition">Order Translation</a>
+            <a href="/order-wizard?service=translation" className="mt-auto inline-block bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition">Order Translation</a>
           </div>
 
           {/* Credential Evaluations */}
@@ -37,7 +37,7 @@ const PricingPage: React.FC = () => {
                 <li>✅ 2–3 Business Day Delivery</li>
               </ul>
             </div>
-            <a href="/order-wizard" className="mt-auto inline-block bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition">Order Evaluation</a>
+            <a href="/order-wizard?service=evaluation" className="mt-auto inline-block bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition">Order Evaluation</a>
           </div>
 
           {/* Expert Opinion Letter */}
@@ -52,7 +52,7 @@ const PricingPage: React.FC = () => {
                 <li>✅ 3–5 Business Days</li>
               </ul>
             </div>
-            <a href="/order-wizard" className="mt-auto inline-block bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition">Order Expert Letter</a>
+            <a href="/order-wizard?service=expert" className="mt-auto inline-block bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition">Order Expert Letter</a>
           </div>
         </div>
 

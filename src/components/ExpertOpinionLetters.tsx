@@ -36,7 +36,7 @@ const ExpertOpinionLetters = () => {
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               {/* Workaround: Wrap Button inside Link */}
-              <Link to="/order-wizard">
+              <Link to="/order-wizard?service=expert">
                 <Button className="bg-primary hover:bg-primary/90">
                   Request Your Letter
                 </Button>
@@ -180,7 +180,7 @@ const ExpertOpinionLetters = () => {
               </CardContent>
               <CardFooter>
                 <Button asChild className="w-full">
-                  <Link to="/order">Order Now</Link>
+                  <Link to="/order-wizard?service=expert">Order Now</Link>
                 </Button>
               </CardFooter>
             </Card>
@@ -221,7 +221,7 @@ const ExpertOpinionLetters = () => {
               </CardContent>
               <CardFooter>
                 <Button asChild className="w-full">
-                  <Link to="/order">Order Now</Link>
+                  <Link to="/order-wizard?service=expert">Order Now</Link>
                 </Button>
               </CardFooter>
             </Card>
@@ -262,7 +262,7 @@ const ExpertOpinionLetters = () => {
               </CardContent>
               <CardFooter>
                 <Button asChild className="w-full">
-                  <Link to="/order">Order Now</Link>
+                  <Link to="/order-wizard?service=expert">Order Now</Link>
                 </Button>
               </CardFooter>
             </Card>
@@ -334,7 +334,7 @@ const ExpertOpinionLetters = () => {
               size="lg"
               className="bg-primary hover:bg-primary/90"
             >
-              <Link to="/order">Start Your Order Now</Link>
+              <Link to="/order-wizard?service=expert">Start Your Order Now</Link>
             </Button>
           </div>
         </div>
@@ -509,7 +509,7 @@ const ExpertOpinionLetters = () => {
             variant="outline"
             className="bg-white text-primary hover:bg-gray-100"
           >
-            <Link to="/order">Request Your Expert Letter</Link>
+            <Link to="/order-wizard?service=expert">Request Your Expert Letter</Link>
           </Button>
         </div>
       </section>

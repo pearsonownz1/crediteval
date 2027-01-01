@@ -9,6 +9,7 @@ interface CustomerInfoStepProps {
   updateData: (data: Partial<CustomerInfo>) => void;
   error: string | null;
   documents: DocumentState[]; // Add documents prop
+  onEmailBlur?: () => void;
 }
 
 export const CustomerInfoStep: React.FC<CustomerInfoStepProps> = ({
@@ -16,6 +17,7 @@ export const CustomerInfoStep: React.FC<CustomerInfoStepProps> = ({
   updateData,
   error,
   documents, // Destructure documents here
+  onEmailBlur,
 }) => {
   return (
     <div className="space-y-4">
@@ -55,6 +57,7 @@ export const CustomerInfoStep: React.FC<CustomerInfoStepProps> = ({
           placeholder="you@example.com"
           value={data.email}
           onChange={(e) => updateData({ email: e.target.value })}
+          onBlur={() => onEmailBlur?.()}
           required
         />
       </div>

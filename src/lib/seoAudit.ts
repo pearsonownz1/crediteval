@@ -68,19 +68,6 @@ export function auditAndPropose(gscRows: GscRow[]): AgentProposal[] {
             },
             applied: false,
           });
-        } else if (
-          service === "evaluation" &&
-          /naces|wes|teacher/i.test(query) &&
-          !/naces|teacher|ctc|nysed/i.test(copy.hero)
-        ) {
-          proposals.push({
-            path,
-            reason: `Searchers use “${query}”. Spell out what this report is not.`,
-            override: {
-              hero: `${copy.hero} We do not claim NACES membership.`,
-            },
-            applied: false,
-          });
         } else if (service === "expertOpinion" && /o-?1|h-?1b/i.test(query)) {
           proposals.push({
             path,

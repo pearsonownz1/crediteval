@@ -349,7 +349,7 @@ const AboutUs = () => {
             variant="outline"
             className="bg-white text-primary hover:bg-gray-100"
           >
-            <Link to="/order">Start Your Order</Link>
+            <Link to="/order-wizard">Start Your Order</Link>
           </Button>
         </div>
       </section>

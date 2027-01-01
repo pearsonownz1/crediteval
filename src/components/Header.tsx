@@ -51,7 +51,7 @@ const Header = () => {
                <Link to="/quote" onClick={closeMobileMenu}>Get a Quote</Link>
              </Button>
              <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-xs sm:text-sm px-2 sm:px-4">
-               <Link to="/order" onClick={closeMobileMenu}>Order Now</Link>
+               <Link to="/order-wizard" onClick={closeMobileMenu}>Order Now</Link>
              </Button>
           </div>
            {/* Mobile Order Button Removed */}
@@ -144,7 +144,7 @@ const Header = () => {
                    <Link to="/quote" onClick={closeMobileMenu}>Get a Quote</Link>
                  </Button>
                  <Button asChild className="w-1/2 bg-primary hover:bg-primary/90">
-                   <Link to="/order" onClick={closeMobileMenu}>Order Now</Link>
+                   <Link to="/order-wizard" onClick={closeMobileMenu}>Order Now</Link>
                  </Button>
                </div>
             </div>

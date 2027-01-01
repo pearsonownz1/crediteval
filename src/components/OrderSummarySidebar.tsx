@@ -1,6 +1,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { OrderData } from "../types/order/index"; // Import from the central types file
+import { standardTurnaroundLabel } from "../constants/order/serviceOptions";
 import { calculatePrice } from "../utils/order/priceCalculation"; // Import the shared utility
 
 interface OrderSummarySidebarProps {
@@ -25,7 +26,7 @@ const getServiceTypeText = (orderData: OrderData) => {
 const getUrgencyText = (orderData: OrderData) => {
   switch (orderData.services.urgency) {
     case "standard":
-      return "Standard (7-10 days)";
+      return standardTurnaroundLabel(orderData.services.type).replace(" business days", " days");
     case "expedited":
       return "Expedited (3-5 days)";
     case "rush":
@@ -65,11 +66,14 @@ const OrderSummarySidebar: React.FC<OrderSummarySidebarProps> = ({
         price: null,
       });
     } else if (type === "evaluation") {
-      const evalPrice = evaluationType === "document" ? 85 : 150;
+      const evalPrice =
+        evaluationType === "document" ? 85 : evaluationType === "course" ? 150 : null;
       const evalName =
         evaluationType === "document"
           ? "Document-by-Document"
-          : "Course-by-Course";
+          : evaluationType === "course"
+          ? "Course-by-Course"
+          : "Select type";
       items.push({
         name: `Credential Evaluation (${evalName})`,
         quantity: 1,

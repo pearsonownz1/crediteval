@@ -17,6 +17,7 @@ import {
 import { ArrowDownToLine, CreditCard, FileLock2, ShieldCheck } from "lucide-react";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
+import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import {
   Select,
@@ -29,6 +30,8 @@ import {
   callPaymentIntent,
   sendReceiptEmail,
   updateOrderServicesWithStatus,
+  validateCoupon,
+  type CouponValidationResponse,
 } from "../utils/order/orderAPI";
 import { Order } from "../types/order";
 import { publicEnv } from "../lib/publicEnv";
@@ -137,6 +140,10 @@ const OrderReviewCheckout = ({
   );
   const [isPaying, setIsPaying] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState(order.services?.couponCode || "");
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponValidationResponse | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
 
   const baseAmount = normalizeAmount(
     order.services?.quotedUnlockAmount ?? order.total_amount
@@ -145,10 +152,63 @@ const OrderReviewCheckout = ({
   const notarizationFee = notarizationSelected
     ? order.services?.notarizationFee ?? NOTARIZATION_FEE
     : 0;
-  const totalAmount = baseAmount + mailingFee + notarizationFee;
+  const subtotalAmount = baseAmount + mailingFee + notarizationFee;
+  const discountAmount = appliedCoupon?.valid
+    ? appliedCoupon.percentOff
+      ? Math.round((subtotalAmount * appliedCoupon.percentOff) / 100)
+      : appliedCoupon.amountOffCents
+      ? Math.min(subtotalAmount, appliedCoupon.amountOffCents)
+      : 0
+    : 0;
+  const totalAmount =
+    subtotalAmount > 0 ? Math.max(50, subtotalAmount - discountAmount) : 0;
   const hasQuote = baseAmount > 0;
   const isPaid =
     order.services?.unlockStatus === "paid" || order.status === "paid";
+
+  useEffect(() => {
+    const preset = order.services?.couponCode;
+    if (preset && !appliedCoupon) {
+      validateCoupon(preset, subtotalAmount > 0 ? subtotalAmount : undefined)
+        .then((res) => {
+          if (res.valid) setAppliedCoupon(res);
+        })
+        .catch(() => {});
+    }
+  }, [order.services?.couponCode]);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) {
+      setCouponError("Please enter a promo code.");
+      return;
+    }
+    setValidatingCoupon(true);
+    setCouponError(null);
+    try {
+      const res = await validateCoupon(
+        code,
+        subtotalAmount > 0 ? subtotalAmount : undefined
+      );
+      if (res.valid) {
+        setAppliedCoupon(res);
+        setCouponInput(res.code || code.toUpperCase());
+      } else {
+        setAppliedCoupon(null);
+        setCouponError(res.error || "Invalid or expired promo code.");
+      }
+    } catch {
+      setCouponError("Unable to validate promo code right now.");
+    } finally {
+      setValidatingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+  };
 
   const handlePayment = async () => {
     if (!stripe || !elements) {
@@ -184,10 +244,13 @@ const OrderReviewCheckout = ({
     };
 
     try {
-      const { clientSecret, error } = await callPaymentIntent(
-        order.id,
-        totalAmount,
-        updatedServices
+      const { clientSecret, amount: serverAmount, error } = await callPaymentIntent(
+        String(order.id),
+        {
+          couponCode: appliedCoupon?.valid ? appliedCoupon.code : undefined,
+          deliveryType: selectedDeliveryType,
+          notarizationRequested: notarizationSelected,
+        }
       );
 
       if (error || !clientSecret) {
@@ -227,7 +290,7 @@ const OrderReviewCheckout = ({
       const nextOrder = {
         ...order,
         status: "paid",
-        total_amount: totalAmount,
+        total_amount: typeof serverAmount === "number" && serverAmount > 0 ? serverAmount : totalAmount,
         services: paidServices,
       } as Order;
 
@@ -360,11 +423,64 @@ const OrderReviewCheckout = ({
                 <span className="font-medium">{formatMoney(notarizationFee)}</span>
               </div>
             )}
+            {appliedCoupon?.valid && discountAmount > 0 && (
+              <div className="flex justify-between gap-4 text-sm text-emerald-700">
+                <span>
+                  Promo ({appliedCoupon.code}
+                  {appliedCoupon.label ? ` · ${appliedCoupon.label}` : ""})
+                </span>
+                <span className="font-medium">-{formatMoney(discountAmount)}</span>
+              </div>
+            )}
             <div className="flex justify-between gap-4 border-t border-slate-200 pt-3 text-base font-semibold">
               <span>Total</span>
               <span>{hasQuote ? formatMoney(totalAmount) : "Awaiting quote"}</span>
             </div>
           </div>
+
+          {!isPaid && (
+            <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <Label
+                htmlFor="review-coupon-code"
+                className="text-sm font-semibold text-slate-900">
+                Promo code
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  id="review-coupon-code"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  placeholder="Enter promo code"
+                  disabled={validatingCoupon || Boolean(appliedCoupon?.valid)}
+                  className="bg-white uppercase"
+                />
+                {appliedCoupon?.valid ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleRemoveCoupon}>
+                    Remove
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleApplyCoupon}
+                    disabled={validatingCoupon || !couponInput.trim()}>
+                    {validatingCoupon ? "Checking..." : "Apply"}
+                  </Button>
+                )}
+              </div>
+              {appliedCoupon?.valid && (
+                <p className="text-xs font-medium text-emerald-700">
+                  Code {appliedCoupon.code} applied ({appliedCoupon.label}).
+                </p>
+              )}
+              {couponError && (
+                <p className="text-xs text-red-600">{couponError}</p>
+              )}
+            </div>
+          )}
 
           {isPaid ? (
             <div className="space-y-3">

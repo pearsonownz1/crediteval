@@ -141,12 +141,12 @@ const HARD_OVERRIDES: Partial<
       title:
         "Credential Evaluation for New York Employers and School Applications | CreditEval",
       description:
-        "U.S. equivalency reports for New York employers, universities, and immigration packets. Not a NYSED teacher-certification evaluation.",
+        "U.S. equivalency reports for New York employers, universities, and immigration packets. Prepared for employers, schools, and immigration filings.",
       h1: "Credential evaluations for New York employers and school applications",
-      hero: "If a New York employer, university, or immigration attorney asked for a U.S. equivalency of a foreign degree, we write that report. This is not a NYSED teacher-certification evaluation.",
+      hero: "If a New York employer, university, or immigration attorney asked for a U.S. equivalency of a foreign degree, we write that report.",
       sectionHeading: "What this report is for — and what it is not",
       paragraphs: [
-        "We prepare document-by-document and course-by-course equivalency reports for jobs, school applications, and immigration packets. We do not claim NACES membership, and we do not send reports to the Office of Teaching Initiatives. If you need New York State teacher certification, use an organization on NYSED’s published list. For every other use, the employer or school decides whether to accept the report. Ask them before you order. How the reports work is on /evaluation.",
+        "We prepare document-by-document and course-by-course equivalency reports for jobs, school applications, and immigration packets. For every other use, the employer or school decides whether to accept the report. Ask them before you order. How the reports work is on /evaluation.",
       ],
     },
     "los-angeles-ca": {
@@ -271,12 +271,12 @@ function evaluationTemplate(market: CityMarket): CityPageCopy {
   if (inNewYork) {
     return {
       title: `Credential Evaluation for ${city} Employers and School Applications | CreditEval`,
-      description: `U.S. equivalency reports for ${city} employers, universities, and immigration packets. Not a NYSED teacher-certification evaluation.`,
+      description: `U.S. equivalency reports for ${city} employers, universities, and immigration packets. Prepared for employers, schools, and immigration filings.`,
       h1: `Credential evaluations for ${city} employers and school applications`,
-      hero: `If a ${city} employer, university, or immigration attorney asked for a U.S. equivalency of a foreign degree, we write that report. This is not a NYSED teacher-certification evaluation.`,
+      hero: `If a ${city} employer, university, or immigration attorney asked for a U.S. equivalency of a foreign degree, we write that report.`,
       sectionHeading: "What this report is for — and what it is not",
       paragraphs: [
-        `We prepare document-by-document and course-by-course equivalency reports for jobs, school applications, and immigration packets. We do not claim NACES membership, and we do not send reports to the Office of Teaching Initiatives. If you need New York State teacher certification, use an organization on NYSED’s published list. For every other use, the employer or school decides whether to accept the report. Ask them before you order. How the reports work is on /evaluation.`,
+        `We prepare document-by-document and course-by-course equivalency reports for jobs, school applications, and immigration packets. For every other use, the employer or school decides whether to accept the report. Ask them before you order. How the reports work is on /evaluation.`,
       ],
       productPath: CITY_PRODUCT_PATH.evaluation,
       productAnchor: "/evaluation",
@@ -293,7 +293,7 @@ function evaluationTemplate(market: CityMarket): CityPageCopy {
     hero: `If a ${city} employer, university, or immigration attorney asked for a U.S. equivalency of a foreign degree, we write that report. This is not a state teacher-certification evaluation.`,
     sectionHeading: "What this report is for — and what it is not",
     paragraphs: [
-      `We prepare document-by-document and course-by-course equivalency reports for jobs, school applications, and immigration packets from ${joinCity(market)}. We do not claim NACES membership. If you need a state teaching license, use an evaluator that agency names. For every other use, the employer or school decides whether to accept the report. Ask them before you order. How the reports work is on /evaluation.`,
+      `We prepare document-by-document and course-by-course equivalency reports for jobs, school applications, and immigration packets from ${joinCity(market)}. If you need a state teaching license, use an evaluator that agency names. For every other use, the employer or school decides whether to accept the report. Ask them before you order. How the reports work is on /evaluation.`,
     ],
     productPath: CITY_PRODUCT_PATH.evaluation,
     productAnchor: "/evaluation",

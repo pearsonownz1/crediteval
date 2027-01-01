@@ -1797,9 +1797,8 @@ const OrderWizard = ({
           `+++ Order ${orderId} updated successfully before payment.`
         ); // Make success prominent
 
-        // --- 1. Create PaymentIntent on Backend ---
-        const functionUrl =
-          "https://lholxkbtosixszauuzmb.supabase.co/functions/v1/create-payment-intent";
+        // --- 1. Create PaymentIntent on Backend (server computes authoritative amount) ---
+        const functionUrl = "/api/create-payment-intent";
         // const calculatedAmount = Math.round(calculatePrice(orderData) * 100); // Amount already calculated above
 
         // --- Add detailed logging and VALIDATION for orderId before fetch ---
@@ -1828,15 +1827,10 @@ const OrderWizard = ({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, // Use anon key (still required by gateway)
-            // Authorization header removed
           },
           body: JSON.stringify({
-            amount: calculatedAmount,
             orderId: orderId,
-            services: orderData.services,
             currency: "usd",
-            isQuote: false,
           }),
         });
 

@@ -17,6 +17,7 @@ import {
   LANGUAGES,
   VISA_TYPES,
   URGENCY_OPTIONS,
+  standardTurnaroundLabel,
 } from "../../../constants/order/serviceOptions";
 import { trackServiceSelected } from "../../../utils/analytics";
 import { updateOrderServices } from "../../../utils/order/orderAPI"; // Removed updateOrderUrgency
@@ -48,8 +49,19 @@ export const ServiceSelectionStep: React.FC<ServiceSelectionStepProps> = ({
           value={data.type}
           onValueChange={(value) => {
             const serviceType = value as ServiceInfo["type"];
-            const updatedData = { ...data, type: serviceType };
-            updateData({ type: serviceType });
+            const updatedData = {
+              ...data,
+              type: serviceType,
+              ...(serviceType === "evaluation" && !data.evaluationType
+                ? { evaluationType: "course" }
+                : {}),
+            };
+            updateData({
+              type: serviceType,
+              ...(serviceType === "evaluation" && !data.evaluationType
+                ? { evaluationType: "course" }
+                : {}),
+            });
             if (orderId && orderEditToken) {
               updateOrderServices(orderId, updatedData, orderEditToken)
                 .catch((err) =>
@@ -391,7 +403,9 @@ export const ServiceSelectionStep: React.FC<ServiceSelectionStepProps> = ({
           <SelectContent>
             {URGENCY_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {option.value === "standard"
+                  ? standardTurnaroundLabel(data.type)
+                  : option.label}
               </SelectItem>
             ))}
           </SelectContent>

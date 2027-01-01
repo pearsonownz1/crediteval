@@ -7,7 +7,7 @@ export const calculatePrice = (services: ServiceInfo): number => {
   // Service Costs
   if (type === "translation") {
     const pages = Math.max(1, pageCount || 1);
-    totalPrice += pages * 25;
+    totalPrice += pages * 24.99;
   } else if (type === "evaluation") {
     if (evaluationType === "document") {
       totalPrice += 85;

@@ -117,25 +117,66 @@ export const updateOrderServicesWithStatus = async (
   });
 };
 
-export const callPaymentIntent = async (
-  orderId: string,
-  amount: number,
-  services: any
-) => {
-  const functionUrl = `${publicEnv.supabaseUrl}/functions/v1/create-payment-intent`;
+export interface CouponValidationResponse {
+  valid: boolean;
+  code?: string;
+  percentOff?: number;
+  amountOffCents?: number;
+  label?: string;
+  subtotalCents?: number;
+  discountCents?: number;
+  finalCents?: number;
+  error?: string;
+}
 
-  const response = await fetch(functionUrl, {
+export const validateCoupon = async (
+  code: string,
+  subtotalCents?: number
+): Promise<CouponValidationResponse> => {
+  const response = await fetch("/api/validate-coupon", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      apikey: publicEnv.supabaseAnonKey,
     },
     body: JSON.stringify({
-      amount,
+      code: code.trim(),
+      ...(typeof subtotalCents === "number" && subtotalCents > 0
+        ? { subtotalCents }
+        : {}),
+    }),
+  });
+
+  const data = await response.json().catch(() => ({
+    valid: false,
+    error: "Unable to validate promo code right now.",
+  }));
+  return data;
+};
+
+export interface PaymentIntentOptions {
+  couponCode?: string;
+  deliveryType?: string;
+  notarizationRequested?: boolean;
+  currency?: string;
+}
+
+export const callPaymentIntent = async (
+  orderId: string,
+  options?: PaymentIntentOptions
+) => {
+  const response = await fetch("/api/create-payment-intent", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
       orderId,
-      services,
-      currency: "usd",
-      isQuote: false,
+      currency: options?.currency || "usd",
+      ...(options?.couponCode ? { couponCode: options.couponCode } : {}),
+      ...(options?.deliveryType ? { deliveryType: options.deliveryType } : {}),
+      ...(typeof options?.notarizationRequested === "boolean"
+        ? { notarizationRequested: options.notarizationRequested }
+        : {}),
     }),
   });
 
@@ -145,7 +186,7 @@ export const callPaymentIntent = async (
     }));
     throw new Error(
       errorBody.error ||
-        `Function invocation failed with status ${response.status}`
+        `Payment initialization failed with status ${response.status}`
     );
   }
 

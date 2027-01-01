@@ -42,6 +42,8 @@ export interface ServiceInfo {
   notarizationFee?: number;
   expressMailFee?: number;
   internationalMailFee?: number;
+  couponCode?: string;
+  couponLabel?: string;
   _meta?: {
     editToken?: string;
     reviewToken?: string;

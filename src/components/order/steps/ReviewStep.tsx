@@ -1,12 +1,36 @@
-import React from "react";
+import { standardTurnaroundLabel } from "../../../constants/order/serviceOptions";
+import React, { useState } from "react";
+import { Input } from "../../ui/input";
+import { Button } from "../../ui/button";
+import { Label } from "../../ui/label";
+import { validateCoupon, type CouponValidationResponse } from "../../../utils/order/orderAPI";
 import { OrderData, DocumentState } from "../../../types/order/index"; // Corrected import path
 import { calculatePrice } from "../../../utils/order/priceCalculation";
 
 interface ReviewStepProps {
   orderData: OrderData;
+  onApplyCoupon?: (code: string | undefined, label?: string) => void;
 }
 
-export const ReviewStep: React.FC<ReviewStepProps> = ({ orderData }) => {
+export const ReviewStep: React.FC<ReviewStepProps> = ({
+  orderData,
+  onApplyCoupon,
+}) => {
+  const [couponInput, setCouponInput] = useState(
+    orderData.services.couponCode || ""
+  );
+  const [appliedCoupon, setAppliedCoupon] =
+    useState<CouponValidationResponse | null>(
+      orderData.services.couponCode
+        ? {
+            valid: true,
+            code: orderData.services.couponCode,
+            label: orderData.services.couponLabel,
+          }
+        : null
+    );
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
   const getServiceTypeText = () => {
     switch (orderData.services.type) {
       case "translation":
@@ -23,7 +47,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ orderData }) => {
   const getUrgencyText = () => {
     switch (orderData.services.urgency) {
       case "standard":
-        return "Standard (7-10 business days)";
+        return standardTurnaroundLabel(orderData.services.type);
       case "expedited":
         return "Expedited (3-5 business days)";
       case "rush":
@@ -34,6 +58,51 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ orderData }) => {
   };
 
   const calculatedPrice = calculatePrice(orderData.services); // Pass orderData.services
+  const subtotalCents = Math.round(calculatedPrice * 100);
+  const discountDollars = appliedCoupon?.valid
+    ? appliedCoupon.percentOff
+      ? Math.round(subtotalCents * (appliedCoupon.percentOff / 100)) / 100
+      : appliedCoupon.amountOffCents
+      ? Math.min(subtotalCents, appliedCoupon.amountOffCents) / 100
+      : 0
+    : 0;
+  const finalPrice = Math.max(0, calculatedPrice - discountDollars);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) {
+      setCouponError("Please enter a promo code.");
+      return;
+    }
+    setCheckingCoupon(true);
+    setCouponError(null);
+    try {
+      const res = await validateCoupon(
+        code,
+        subtotalCents > 0 ? subtotalCents : undefined
+      );
+      if (res.valid) {
+        setAppliedCoupon(res);
+        setCouponInput(res.code || code.toUpperCase());
+        onApplyCoupon?.(res.code || code.toUpperCase(), res.label);
+      } else {
+        setAppliedCoupon(null);
+        setCouponError(res.error || "Invalid or expired promo code.");
+        onApplyCoupon?.(undefined, undefined);
+      }
+    } catch {
+      setCouponError("Unable to validate promo code right now.");
+    } finally {
+      setCheckingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+    onApplyCoupon?.(undefined, undefined);
+  };
 
   return (
     <div className="space-y-6">
@@ -42,7 +111,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ orderData }) => {
         <p className="text-sm text-muted-foreground">
           {orderData.services.type === "translation"
             ? "Please review your translation request before we prepare your free watermarked preview."
-            : "Please review your order details before proceeding to payment"}
+            : "Please review your order details before submitting your request"}
         </p>
       </div>
 
@@ -133,7 +202,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ orderData }) => {
             )}
 
             <p className="text-sm">
-              Delivery Type: {orderData.services.deliveryType}
+              Delivery Type: {orderData.services.deliveryType === "express" ? "Express Mail with Tracking" : orderData.services.deliveryType === "international" ? "International Delivery" : "Email Copy"}
             </p>
             <p className="text-sm">Processing Time: {getUrgencyText()}</p>
             {orderData.services.specialInstructions && (
@@ -175,7 +244,62 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ orderData }) => {
           )}
         </div>
 
-        <div className="border-t pt-4">
+        <div className="border-t pt-4 space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="wizard-coupon-code" className="text-sm font-medium">
+              Promo Code (optional)
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                id="wizard-coupon-code"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value)}
+                placeholder="Enter promo code"
+                disabled={checkingCoupon || Boolean(appliedCoupon?.valid)}
+                className="uppercase"
+              />
+              {appliedCoupon?.valid ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleRemoveCoupon}>
+                  Remove
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleApplyCoupon}
+                  disabled={checkingCoupon || !couponInput.trim()}>
+                  {checkingCoupon ? "Checking..." : "Apply"}
+                </Button>
+              )}
+            </div>
+            {appliedCoupon?.valid && (
+              <p className="text-xs font-medium text-emerald-700">
+                Promo code {appliedCoupon.code} applied
+                {appliedCoupon.label ? ` (${appliedCoupon.label})` : ""}.
+              </p>
+            )}
+            {couponError && (
+              <p className="text-xs text-red-600">{couponError}</p>
+            )}
+          </div>
+
+          {appliedCoupon?.valid &&
+            discountDollars > 0 &&
+            orderData.services.type !== "translation" && (
+              <div className="flex justify-between text-sm text-emerald-700">
+                <span>
+                  Discount ({appliedCoupon.code}
+                  {appliedCoupon.label ? ` · ${appliedCoupon.label}` : ""}):
+                </span>
+                <span className="font-medium">
+                  -${discountDollars.toFixed(2)}
+                </span>
+              </div>
+            )}
+
           <div className="flex justify-between">
             <span className="font-medium">
               {orderData.services.type === "translation"
@@ -185,7 +309,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ orderData }) => {
             <span className="font-bold">
               {orderData.services.type === "translation"
                 ? "Quoted after preview preparation"
-                : `$${calculatedPrice.toFixed(2)}`}
+                : `${finalPrice.toFixed(2)}`}
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
